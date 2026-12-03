@@ -51,6 +51,7 @@ function TierCard({ tier, availability }: { tier: Tier; availability: Availabili
   const featured = tier.id === FEATURED
   return (
     <article
+      data-reveal
       className={cn(
         'relative flex flex-col rounded-3xl border p-7 sm:p-9',
         featured ? 'border-sun/40 bg-sun-soft' : 'border-line bg-surface/40',
@@ -110,13 +111,16 @@ export function Missions() {
     <Section id="missions" aria-labelledby="missions-title">
       <Container>
         <div className="grid gap-8 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-5">
+          <div className="space-y-6 lg:col-span-5" data-reveal>
             <Eyebrow index={3}>Missions</Eyebrow>
             <Heading id="missions-title">
               Three ways <em>to go up.</em>
             </Heading>
           </div>
-          <p className="max-w-md self-end text-lead text-ink-muted lg:col-span-5 lg:col-start-8">
+          <p
+            className="max-w-md self-end text-lead text-ink-muted lg:col-span-5 lg:col-start-8"
+            data-reveal
+          >
             Every mission is seven nights aboard Veyra Station. What changes is how much of it is
             yours.
           </p>

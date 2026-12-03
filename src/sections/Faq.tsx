@@ -38,7 +38,7 @@ export function Faq() {
   return (
     <Section id="faq" aria-labelledby="faq-title" className="border-t border-line">
       <Container className="grid gap-12 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-4">
+        <div className="space-y-6 lg:col-span-4" data-reveal>
           <Eyebrow index={4}>Questions</Eyebrow>
           <Heading id="faq-title" size="md">
             Before you <em>go.</em>
