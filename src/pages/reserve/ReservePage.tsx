@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { FormProvider, useForm, useWatch } from 'react-hook-form'
 import { TIER_IDS, type TierId } from '@shared/catalog'
 import { reservationSchema, type Reservation, type ReservationInput } from '@shared/reservation'
@@ -164,6 +164,13 @@ export default function ReservePage() {
     (errors) => setStep(stepOfFields(Object.keys(errors))),
   )
 
+  // Only the last step books; on earlier steps a submit (Continue, or Enter in a field) moves on.
+  const onFormSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (step === STEPS.length - 1) return onSubmit(event)
+    event.preventDefault()
+    void next()
+  }
+
   if (submission.status === 'success') {
     return (
       <Shell>
@@ -195,7 +202,7 @@ export default function ReservePage() {
                 {headings[step]}
               </h1>
 
-              <form noValidate onSubmit={onSubmit} className="mt-10">
+              <form noValidate onSubmit={onFormSubmit} className="mt-10">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={step}
@@ -245,16 +252,29 @@ export default function ReservePage() {
                   ) : (
                     <span />
                   )}
+                  {/*
+                    Both are submit buttons, so Enter works on every step and onFormSubmit decides
+                    between "next step" and "book". (When Continue was type="button", React reused
+                    the element and flipped it to "submit" mid-click — the browser then finished
+                    that click as a submission and booked straight from step 3.) Distinct keys
+                    keep the two elements separate anyway.
+                  */}
                   {step < STEPS.length - 1 ? (
                     <Button
+                      key="continue"
+                      type="submit"
                       arrow
-                      onClick={next}
                       disabled={step === 0 && missions.status !== 'success'}
                     >
                       Continue
                     </Button>
                   ) : (
-                    <Button type="submit" disabled={submitting} aria-busy={submitting}>
+                    <Button
+                      key="confirm"
+                      type="submit"
+                      disabled={submitting}
+                      aria-busy={submitting}
+                    >
                       {submitting && (
                         <span
                           aria-hidden="true"
