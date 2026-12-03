@@ -6,8 +6,10 @@ import { TIER_IDS, type TierId } from '@shared/catalog'
 import { reservationSchema, type Reservation, type ReservationInput } from '@shared/reservation'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
+import { Wordmark } from '@/components/Wordmark'
 import { useMissions } from '@/lib/api'
 import { cn } from '@/lib/cn'
+import { useDocumentTitle } from '@/lib/useDocumentTitle'
 import { STEPS, stepOfFields } from './steps'
 import { StepCabin } from './StepCabin'
 import { StepDeparture } from './StepDeparture'
@@ -83,6 +85,7 @@ export default function ReservePage() {
   const [tier, setTier] = useState(initialTier)
   const missions = useMissions()
   const { state: submission, submit, reset } = useSubmitReservation()
+  useDocumentTitle(submission.status === 'success' ? 'Seat reserved' : 'Reserve a seat')
   const heading = useRef<HTMLHeadingElement>(null)
   const isFirstRender = useRef(true)
 
@@ -265,11 +268,8 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh">
       <header>
         <Container className="flex h-20 items-center justify-between md:h-24">
-          <a href="/" className="flex items-baseline gap-2">
-            <span className="font-display text-2xl tracking-tight">Veyra</span>
-            <span className="font-mono text-[0.625rem] tracking-[0.24em] text-ink-muted uppercase">
-              Orbital
-            </span>
+          <a href="/">
+            <Wordmark />
             <span className="sr-only">, home</span>
           </a>
           <a

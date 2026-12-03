@@ -2,16 +2,14 @@ import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { MobileMenu } from '@/components/MobileMenu'
 import { navLinks } from '@/components/navLinks'
+import { Wordmark } from '@/components/Wordmark'
 
 export function SiteHeader() {
   return (
     <header className="absolute inset-x-0 top-0 z-20 animate-fade [animation-delay:500ms]">
       <Container className="flex h-20 items-center justify-between gap-6 md:h-24">
-        <a href="#top" className="flex items-baseline gap-2">
-          <span className="font-display text-2xl tracking-tight">Veyra</span>
-          <span className="font-mono text-[0.625rem] tracking-[0.24em] text-ink-muted uppercase">
-            Orbital
-          </span>
+        <a href="#top">
+          <Wordmark />
           <span className="sr-only">, home</span>
         </a>
 

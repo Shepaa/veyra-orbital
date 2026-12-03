@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import Landing from '@/pages/Landing'
+import NotFound from '@/pages/NotFound'
 import { interceptLinks, usePathname } from '@/lib/router'
 
 // The reserve flow (forms, validation, motion) is only downloaded when someone starts booking.
@@ -13,12 +14,14 @@ export default function App() {
     return () => document.removeEventListener('click', interceptLinks)
   }, [])
 
-  if (pathname.startsWith('/reserve')) {
+  // Keep in sync with the rewrites in vercel.json — anything else is served 404.html.
+  if (pathname === '/reserve') {
     return (
       <Suspense fallback={<div className="min-h-dvh bg-void" />}>
         <ReservePage />
       </Suspense>
     )
   }
-  return <Landing />
+  if (pathname === '/' || pathname === '/index.html') return <Landing />
+  return <NotFound pathname={pathname} />
 }

@@ -8,8 +8,11 @@ import { Journey } from '@/sections/Journey'
 import { LiveOrbit } from '@/sections/LiveOrbit'
 import { Missions } from '@/sections/Missions'
 import { Station } from '@/sections/Station'
+import { useDocumentTitle } from '@/lib/useDocumentTitle'
 
 export default function Landing() {
+  useDocumentTitle(null)
+
   return (
     <>
       <SmoothScroll />

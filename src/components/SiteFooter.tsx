@@ -1,6 +1,7 @@
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { navLinks } from '@/components/navLinks'
+import { Wordmark } from '@/components/Wordmark'
 
 const YEAR = new Date().getFullYear()
 
@@ -19,11 +20,8 @@ export function SiteFooter() {
 
         <div className="mt-24 grid gap-10 border-t border-line pt-10 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
-            <p className="flex items-baseline gap-2">
-              <span className="font-display text-2xl">Veyra</span>
-              <span className="font-mono text-[0.625rem] tracking-[0.24em] text-ink-muted uppercase">
-                Orbital
-              </span>
+            <p>
+              <Wordmark />
             </p>
             <p className="max-w-[26ch] text-ink-muted">
               Seven nights in low Earth orbit. First departures March 2031.
