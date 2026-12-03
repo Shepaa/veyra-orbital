@@ -230,3 +230,28 @@
 - Detail pass found that Tailwind v4 resets `<button>` to `cursor: default` — every button on the site
   showed an arrow. Restored the pointer for enabled buttons; plus `text-wrap: pretty`, tabular figures
   in the price summary, dark scrollbar, `<noscript>`, per-page tab titles, shared `<Wordmark>`.
+
+### Bug hunt (human found the first one)
+
+- Human, testing the live form: "мы не должны мочь записывать буквы в номер телефона, так же надо всё
+  тут идеально валидировать" (letters were accepted in the phone field; validate everything perfectly).
+- **Claude got it wrong (step 7):** the guest schema was too permissive and nobody had probed it with
+  hostile input. A table-driven probe found: phones `-------`, `(( )) ()`, 20 digits, `+0…` all valid;
+  names with digits, `!!!`, emoji, `<script>`; country as free text (`12345`); and the reverse bug —
+  an email pasted with a trailing space was _rejected_ (Zod checked the format before trimming).
+- Fix: libphonenumber-js validation per numbering plan (stored as E.164), an ISO country select that
+  pre-fills the calling code, a Unicode-aware name pattern (tested with Anne-Marie, O’Brien, J. R.,
+  Nguyễn, Шепелев, 李, अनिल), trim-before-validate, input filtering that keeps the caret, `maxLength`
+  mirroring the schema, notes counter, DOB picker min off by one day. Same schema → API enforces it.
+- In parallel, a separate Claude agent was given the rest of the codebase (not the form) for a
+  fresh-eyes bug review, without Claude's own assumptions in the brief.
+- The review agent returned 11 findings. Each was re-checked against the code (and, where possible,
+  reproduced in the browser) before fixing — the agent's report was treated as a hypothesis, not a
+  verdict. All 11 held up; 10 fixed in code, 1 (Apogee "four guests" promise the form couldn't
+  keep) fixed in copy. Most notable: hash links from /reserve landed at the top of the page (target
+  looked up before render), and the "Live" globe drifted from real time whenever it was off-screen
+  (clock only advanced on rendered frames). Each fix verified with a repro script; edge cases of the
+  booking flow (departure vanishing after a 409, retries after a lost response) tested by mocking
+  the API in Puppeteer, so nothing was written to the database.
+- **Claude got it wrong (test):** first edge-case run "failed" because the test compared a tier
+  name case-sensitively against an uppercase label — the app was right, the test wasn't.
