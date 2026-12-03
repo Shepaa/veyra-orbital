@@ -22,6 +22,9 @@ const SUN = new Vector3(...sunDirection(Date.now()))
 
 /** Advances the simulated clock, turns the Earth, moves the sun and steers the camera. */
 function Simulation({ controlsRef, spinRef }: SimulationProps) {
+  // The first frame jumps straight to the follow view; easing from the default angle would open
+  // on whatever side of the planet that happens to face.
+  const placed = useRef(false)
   useFrame(({ camera }, rawDelta) => {
     const controls = controlsRef.current
     const delta = Math.min(rawDelta, MAX_FRAME_DELTA)
@@ -49,13 +52,15 @@ function Simulation({ controlsRef, spinRef }: SimulationProps) {
         Math.sin(targetYaw - controls.yaw),
         Math.cos(targetYaw - controls.yaw),
       )
-      controls.yaw += dYaw * Math.min(1, delta * 2.5)
-      controls.pitch += (targetPitch - controls.pitch) * Math.min(1, delta * 2.5)
+      const ease = placed.current ? Math.min(1, delta * 2.5) : 1
+      controls.yaw += dYaw * ease
+      controls.pitch += (targetPitch - controls.pitch) * ease
     } else if (!controls.dragging) {
       controls.yaw += controls.yawVelocity
       controls.yawVelocity *= 0.94
     }
 
+    placed.current = true
     camera.position.set(
       CAMERA_DISTANCE * Math.cos(controls.pitch) * Math.sin(controls.yaw),
       CAMERA_DISTANCE * Math.sin(controls.pitch),

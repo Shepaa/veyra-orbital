@@ -69,6 +69,9 @@ function useTelemetry(controlsRef: ControlsRef, active: boolean) {
 export function LiveOrbit() {
   const section = useRef<HTMLElement>(null)
   const inView = useInView(section)
+  // Start fetching the scene and its textures well before it scrolls in, so it's ready on arrival.
+  // Rendering still only runs while it's actually in view.
+  const near = useInView(section, '150% 0px')
   const reducedMotion = useReducedMotion()
   const controls = useRef(createControls())
   const [warp, setWarp] = useState(1)
@@ -80,7 +83,7 @@ export function LiveOrbit() {
   const drag = useRef<{ x: number; y: number; t: number } | null>(null)
 
   // Mount the WebGL scene the first time the section approaches, then keep it.
-  if (inView && !mounted) setMounted(true)
+  if (near && !mounted) setMounted(true)
 
   const setWarpValue = (value: number) => {
     setWarp(value)

@@ -98,7 +98,8 @@ export const atmosphereFragment = /* glsl */ `
     float NdotL = dot(N, normalize(uSunDir));
     float lit = smoothstep(-0.3, 0.35, NdotL);
     float dusk = 1.0 - smoothstep(0.0, 0.25, abs(NdotL - 0.02));
-    vec3 color = mix(vec3(0.36, 0.62, 1.0), vec3(1.0, 0.56, 0.3), dusk * 0.7);
+    // A hint of warmth at the terminator; stronger reads as a red outline on the night side.
+    vec3 color = mix(vec3(0.36, 0.62, 1.0), vec3(1.0, 0.62, 0.38), dusk * 0.35);
 
     gl_FragColor = vec4(color * halo * lit * 1.4, 1.0);
     #include <tonemapping_fragment>
