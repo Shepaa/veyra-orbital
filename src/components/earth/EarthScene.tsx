@@ -24,16 +24,18 @@ function Ready({ onReady }: { onReady: () => void }) {
 type EarthSceneProps = {
   /** False under prefers-reduced-motion: a single still frame, no render loop. */
   animate: boolean
+  /** False while scrolled out of view — stop rendering entirely. */
+  active: boolean
   onReady: () => void
 }
 
-export default function EarthScene({ animate, onReady }: EarthSceneProps) {
+export default function EarthScene({ animate, active, onReady }: EarthSceneProps) {
   return (
     <Canvas
       camera={{ position: [0, 0, 6], fov: 32, near: 0.1, far: 200 }}
       dpr={[1, 1.75]}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-      frameloop={animate ? 'always' : 'demand'}
+      frameloop={!active ? 'never' : animate ? 'always' : 'demand'}
     >
       <Suspense fallback={null}>
         <Earth animate={animate} />

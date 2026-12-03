@@ -1,9 +1,10 @@
-import { Component, lazy, Suspense, useCallback, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useCallback, useRef, useState, type ReactNode } from 'react'
 import { FIRST_LAUNCH_AT } from '@shared/catalog'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { cn } from '@/lib/cn'
 import { useCountdown } from '@/lib/useCountdown'
+import { useInView } from '@/lib/useInView'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 
 // three.js is ~200 kB gzipped — keep it out of the initial bundle so text paints first.
@@ -64,11 +65,17 @@ function Countdown() {
 
 export function Hero() {
   const reducedMotion = useReducedMotion()
+  const section = useRef<HTMLElement>(null)
+  const inView = useInView(section, '0px')
   const [sceneReady, setSceneReady] = useState(false)
   const handleReady = useCallback(() => setSceneReady(true), [])
 
   return (
-    <section id="top" className="relative isolate flex min-h-dvh flex-col overflow-hidden">
+    <section
+      ref={section}
+      id="top"
+      className="relative isolate flex min-h-dvh flex-col overflow-hidden"
+    >
       <div className="absolute inset-0 -z-10">
         <HorizonPoster hidden={sceneReady} />
         <div
@@ -79,7 +86,7 @@ export function Hero() {
         >
           <SceneBoundary>
             <Suspense fallback={null}>
-              <EarthScene animate={!reducedMotion} onReady={handleReady} />
+              <EarthScene animate={!reducedMotion} active={inView} onReady={handleReady} />
             </Suspense>
           </SceneBoundary>
         </div>

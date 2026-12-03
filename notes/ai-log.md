@@ -125,3 +125,26 @@
 - Verified with puppeteer E2E (desktop + 375px): empty-step errors, pod disables 2 guests, live total,
   invalid email + under-18 errors, focus management, submit loading state, success reference; and the
   409 conflict path. Test bookings (`@example.test`) deleted after each run.
+
+### Step 9 — interactive centrepiece: live orbit tracker
+
+- Idea (Claude's proposal, accepted): not just "a globe you can rotate" but "Where is Veyra right now?" —
+  real sun position and Earth rotation for this moment (low-precision solar ephemeris + GMST in
+  `src/lib/orbit.ts`), a simulated 51.6°/92.7-min orbit, telemetry (lat/lon, sunlit/shadow, next sunrise),
+  time warp 1×/60×/600×, follow mode. Math sanity-checked against known values (sun declination on Dec 3
+  ≈ −22.1°, subsolar longitude at 12:00 UTC ≈ −2.5°, max latitude 51.6°, ~15 sunrises/day).
+- Shared `Planet` component extracted from the hero so both scenes use one shader/texture path.
+- Custom drag controls instead of OrbitControls: OrbitControls captures every touch, so the page couldn't
+  scroll past the globe on phones. Touch = horizontal only with `touch-action: pan-y`; mouse = both axes;
+  arrow keys for keyboard users; inertia off under reduced motion; time warp locked to Live.
+- Perf: both canvases stop rendering when scrolled out of view (`frameloop="never"`), globe chunk is only
+  mounted when the section first approaches.
+- **Claude got it wrong:** mutable controls first lived in `useState` → React Compiler lint errors; moved to
+  a ref (`controls.current`), sun vector to a module constant, trail uniforms via an object ref.
+- **Claude got it wrong (visual):** camera too close (globe clipped); follow view looked straight down so the
+  orbit was edge-on (a straight line) — added a yaw/pitch offset.
+- **Claude got it wrong (rendering, also in the hero):** additive blending accumulated alpha on a
+  transparent canvas → the atmosphere's dark fringe rendered as an opaque black arc. Custom blending: add
+  colour, keep destination alpha.
+- An import mistake during that fix threw in the scene — the error boundary caught it and the page kept
+  working with the static fallback (verified, then fixed).

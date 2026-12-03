@@ -112,7 +112,7 @@ export function Missions() {
       <Container>
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-5" data-reveal>
-            <Eyebrow index={3}>Missions</Eyebrow>
+            <Eyebrow index={4}>Missions</Eyebrow>
             <Heading id="missions-title">
               Three ways <em>to go up.</em>
             </Heading>

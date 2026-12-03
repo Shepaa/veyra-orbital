@@ -58,6 +58,8 @@ export const earthFragment = /* glsl */ `
 
     // City lights, warm, dimmed under cloud.
     vec3 lights = night * vec3(1.0, 0.76, 0.48) * 2.2 * (1.0 - clouds * 0.9);
+    // Faint earthshine so continents stay readable on the night side.
+    lights += day * vec3(0.5, 0.65, 1.0) * 0.035;
 
     vec3 color = mix(lights, lit, dayMix);
 

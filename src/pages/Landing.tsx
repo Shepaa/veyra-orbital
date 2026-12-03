@@ -5,6 +5,7 @@ import { SmoothScroll } from '@/components/SmoothScroll'
 import { Faq } from '@/sections/Faq'
 import { Hero } from '@/sections/Hero'
 import { Journey } from '@/sections/Journey'
+import { LiveOrbit } from '@/sections/LiveOrbit'
 import { Missions } from '@/sections/Missions'
 import { Station } from '@/sections/Station'
 
@@ -18,6 +19,7 @@ export default function Landing() {
         <Hero />
         <Journey />
         <Station />
+        <LiveOrbit />
         <Missions />
         <Faq />
       </main>
