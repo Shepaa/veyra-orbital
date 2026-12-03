@@ -265,3 +265,9 @@
   visit) — dragging turned follow off, which is why "hovering" seemed to fix it. Reproduced both on
   production (hero at 6 s vs 96 s; globe across 600× warp) before changing anything. Fix: the hero
   sways ±5° around the composed sunrise; follow aims between the station and the sun.
+- Follow-up from the human: "the globe isn't shown right away — just a red ball first". Reproduced
+  with the human's setup (1918 px Retina, throttled network): the hero picks 4k textures there while
+  the globe picks 2k, so nothing was cached and the globe only started downloading once on screen;
+  then the camera eased in from the night side, and the dusk tint read as a red rim. Fixed with an
+  earlier mount (prefetch 1.5 viewports ahead), a snapped first frame, and a softer tint; verified
+  by scrolling like a reader — textures now finish ~300 ms before the globe enters the screen.
