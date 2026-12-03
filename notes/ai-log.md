@@ -82,7 +82,7 @@
 ### Step 6a — missions, FAQ, footer, mobile menu
 
 - Human decision: no placeholder images — Claude wrote a 10-shot image brief (shared "station bible" +
-  style prompt sent first in one ChatGPT thread for consistency); the human generates the images.
+  style prompt sent first in one Gemini thread for consistency); the human generates the images.
 - Tier cards show live "next departure · N of M seats left" from `GET /api/missions` (loading skeleton,
   error state) — the full-stack part is visible on the landing page, not only in the form.
 - FAQ on native `<details name>` (exclusive accordion, accessible without ARIA work); mobile menu on native
