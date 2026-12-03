@@ -9,9 +9,11 @@ import { LiveOrbit } from '@/sections/LiveOrbit'
 import { Missions } from '@/sections/Missions'
 import { Station } from '@/sections/Station'
 import { useDocumentTitle } from '@/lib/useDocumentTitle'
+import { useScrollToHash } from '@/lib/router'
 
 export default function Landing() {
   useDocumentTitle(null)
+  useScrollToHash()
 
   return (
     <>

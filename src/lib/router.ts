@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
+import { ScrollTrigger } from '@/lib/gsap'
 
 const NAVIGATE = 'veyra:navigate'
 
@@ -15,7 +16,8 @@ function subscribe(onChange: () => void) {
 export function usePathname() {
   return useSyncExternalStore(
     subscribe,
-    () => window.location.pathname,
+    // "/reserve/" and "/reserve" are the same page (Vercel redirects the slash away too).
+    () => window.location.pathname.replace(/(.)\/+$/, '$1'),
     () => '/',
   )
 }
@@ -29,9 +31,11 @@ export function navigate(to: string) {
   const update = () => {
     window.history.pushState(null, '', url)
     window.dispatchEvent(new Event(NAVIGATE))
-    const target = url.hash && document.querySelector(url.hash)
+    // Hash targets on another page don't exist yet; that page scrolls to them once it has
+    // rendered and laid out (see useScrollToHash).
+    const target = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)))
     if (target) target.scrollIntoView()
-    else window.scrollTo(0, 0)
+    else if (!url.hash) window.scrollTo(0, 0)
   }
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   if (document.startViewTransition && !reduced) document.startViewTransition(update)
@@ -51,4 +55,21 @@ export function interceptLinks(event: MouseEvent) {
   if (url.pathname === window.location.pathname && url.hash) return
   event.preventDefault()
   navigate(href)
+}
+
+/**
+ * Scrolls to the URL's #target after the page mounts — for links arriving from another page and
+ * for direct visits. Runs after child effects, so pinned sections have added their scroll
+ * distance; one frame later layout has settled.
+ */
+export function useScrollToHash() {
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    if (!id) return
+    const frame = requestAnimationFrame(() => {
+      ScrollTrigger.refresh()
+      document.getElementById(id)?.scrollIntoView()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [])
 }
