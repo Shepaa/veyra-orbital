@@ -78,3 +78,15 @@
 - Replaced drei (`useTexture`, `Stars`) with a cached `loadTexture()` + React 19 `use()` and a custom
   starfield — removes React Compiler lint warnings about mutating hook values. Chunk size was dominated by
   three.js itself (R3F registers the whole namespace), not drei.
+
+### Step 6a — missions, FAQ, footer, mobile menu
+
+- Human decision: no placeholder images — Claude wrote a 10-shot image brief (shared "station bible" +
+  style prompt sent first in one ChatGPT thread for consistency); the human generates the images.
+- Tier cards show live "next departure · N of M seats left" from `GET /api/missions` (loading skeleton,
+  error state) — the full-stack part is visible on the landing page, not only in the form.
+- FAQ on native `<details name>` (exclusive accordion, accessible without ARIA work); mobile menu on native
+  `<dialog>` + `showModal()` (focus trap, Esc, inert background) with `@starting-style` fade.
+- SPA rewrite in `vercel.json` (everything except `/api/*` → `index.html`) ahead of the `/reserve` route.
+- Lint (React Compiler purity) flagged `new Date()` in render in the footer → hoisted to a module constant.
+- Puppeteer: `networkidle0` never fires on the Vite dev server (HMR socket) → wait for `load`.

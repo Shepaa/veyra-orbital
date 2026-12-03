@@ -86,7 +86,7 @@ export function Hero() {
         {/* Keeps the headline legible over the brightest part of the limb. */}
         <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_0%_0%,rgb(5_6_10/0.85),transparent_60%)]" />
         {/* …and the telemetry row over the planet. */}
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-void/80 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-void via-void/70 to-transparent" />
       </div>
 
       <Container className="flex flex-1 flex-col justify-center pt-28 pb-40 md:pt-32 md:pb-48">
@@ -107,7 +107,7 @@ export function Hero() {
         </p>
 
         <div className="mt-10 flex animate-fade flex-wrap gap-3 [animation-delay:1000ms]">
-          <ButtonLink href="#reserve" arrow>
+          <ButtonLink href="/reserve" arrow>
             Reserve a seat
           </ButtonLink>
           <ButtonLink href="#journey" variant="ghost">
