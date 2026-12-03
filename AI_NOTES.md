@@ -30,6 +30,10 @@ across the whole task. Images were generated separately in Google Gemini from pr
 
 5. **A running log.** Every prompt that mattered, every decision and every Claude mistake went into
    `notes/ai-log.md` as it happened. This file is condensed from it.
+6. **A second pair of eyes.** For the final bug hunt, Claude fixed the form while a separate Claude
+   agent reviewed the rest of the codebase. That agent got the files and what counts as a bug, but
+   not Claude's own assumptions, so its review wasn't anchored on them. Its report was treated as a
+   hypothesis: every finding was re-checked against the code or reproduced before being fixed.
 
 **Which parts Claude did:**
 
@@ -40,7 +44,7 @@ across the whole task. Images were generated separately in Google Gemini from pr
 | Imagery                   | Wrote the "station bible" and 10 shot prompts, reviewed each frame         | Generated all images in Gemini, chose which to keep or regenerate                |
 | Frontend code             | Sections, motion, 3D scenes, the router, the multi-step form               | Reviewed; reported real-device bugs                                              |
 | Backend and database      | Schema, migrations, API, transactions, rate limiting, least-privilege role | Created the Neon project and the Vercel project; set every secret myself         |
-| Quality                   | Lighthouse/axe/E2E/attack scripts, fixes                                   | Tested on my phone; decided what not to optimise                                 |
+| Quality                   | Lighthouse/axe/E2E/attack scripts, an independent review agent, fixes      | Tested on my phone and the live form; decided what not to optimise               |
 | Docs                      | README, SECURITY.md, this file (from the log)                              | Reviewed and edited                                                              |
 
 ## Key prompts
@@ -109,15 +113,54 @@ The result:
 - a least-privilege database role;
 - a 20-case attack suite run locally, and a 14-case suite run against production.
 
-**5. Standing rules: [`CLAUDE.md`](CLAUDE.md).** In practice the most effective "prompt" was the one
-Claude reads every time. It is short: stack, layout, tokens only, reduced motion, 375 px and 1920 px,
-no `any`, lint and build must pass, small commits.
+**5. A bug hunt that started from one bug.**
+
+> «Теперь поисков все возможных багов. У нас уже фижу в форме [косяк] — [скриншот], мы не должны могти
+> записывать буквы в номер телефона, так же надо всё тут идеально валидировать»
+
+_"Now a hunt for every possible bug. There's already a screw-up in the form: we shouldn't be able to
+type letters into the phone number. Also, everything here needs perfect validation."_
+
+Claude didn't stop at the phone field. A table-driven probe of the shared schema turned up much more:
+
+- `-------` and 20-digit strings passed as phone numbers;
+- names accepted digits, `!!!` and `<script>`;
+- country was free text;
+- a valid email pasted with a trailing space was rejected.
+
+All of it was rebuilt:
+
+- phones are validated per numbering plan and stored as E.164;
+- country is an ISO list that pre-fills the calling code;
+- names use a pattern that accepts letters from any script;
+- input is filtered without moving the caret.
+
+Because the schema is shared, the API enforces the same rules. At the same time, the review agent
+(see _Workflow_ above) found 11 more bugs in the rest of the code. All 11 were confirmed and fixed.
+
+(The standing rules every prompt relied on are in [`CLAUDE.md`](CLAUDE.md).)
 
 ## Where Claude got it wrong, and how it was fixed
 
-The full list (about 25 items) is in the log. These are the ones that mattered most.
+The full list (about 30 items) is in the log. These are the ones that mattered most.
 
 ### Bugs that would have shipped
+
+- **Permissive validation.** The first version of the guest schema checked formats loosely and was
+  never tested with hostile input. A phone regex that counted characters rather than digits let
+  `-------` through, and names took any characters at all. I found it by trying the live form. The
+  fix is described in prompt 5 above.
+- **Hash links from another page.** "Close" on `/reserve` (`/#missions`) and direct links like `/#faq`
+  opened the landing page at the top. The router looked up the target before the page had rendered.
+  Even after render, the pinned sections hadn't yet added their scroll distance. Now the landing
+  page scrolls to the hash after its sections' effects have run.
+- **A "Live" globe that wasn't live.** The simulated clock only advanced on rendered frames, and
+  rendering pauses off-screen. After 30 seconds away, the station was about 2° from its real
+  position. Now the clock is wall-clock time plus an offset that only time warp grows.
+- **Dead ends in the booking flow.** If a departure vanished after a 409, the cabin step rendered
+  nothing and the user was stuck. Now that departure is deselected and the step explains what
+  happened. This was tested by mocking the API in Puppeteer, so nothing was written to the
+  database.
 
 - **Cached availability.** `/api/missions` was sent with `s-maxage=10`. The end-to-end conflict test
   (a competitor books the last Observatory mid-flow) showed that the reload after a 409 came from the
@@ -157,6 +200,8 @@ The full list (about 25 items) is in the log. These are the ones that mattered m
   ticking `requestAnimationFrame`. "Broken mobile layout" turned out to be Chrome's minimum window
   width. Claude switched to real Chrome with the GPU, rendered phones inside a 375 px iframe, and
   only then judged the UI.
+- **A test that blamed the app.** The first edge-case run "failed" because the test compared a tier
+  name case-sensitively against an uppercase label. The app was right; the test was fixed.
 - **The zsh shell.** zsh doesn't word-split `${2:+-H "..."}` and its arrays are 1-based. One smoke
   test sent mangled headers, and one batch rename shifted every image name by one. Both were caught
   by checking the outputs and redone in bash.
@@ -184,6 +229,10 @@ The full list (about 25 items) is in the log. These are the ones that mattered m
 - **Imagery.** I generated all 10 photographs in Gemini, chose which takes to keep, and had the
   dining scene regenerated.
 - **Real-device testing.** I tested on my own phone. That is where the Journey swipe request and the
-  flickering-corners bug came from; emulators did not show them.
+  flickering-corners bug came from; emulators did not show them. I also found the phone-field bug by
+  using the live form, and that started the final bug hunt.
+- **Scope call in the bug hunt.** The Apogee tier promised a booking for four guests that the form
+  can't make. It was fixed in the copy (the lead guest reserves; the concierge adds the party) rather
+  than by rebuilding the cabin model before the deadline.
 - **Review.** I read every step's result and screenshots before moving on, and stopped Claude when an
   approach was wrong for the project.
