@@ -10,7 +10,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react'
-import { createControls, MAX_PITCH, type ControlsRef } from '@/components/globe/controls'
+import { createControls, MAX_PITCH, simNow, type ControlsRef } from '@/components/globe/controls'
 import { Container } from '@/components/ui/Container'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Heading } from '@/components/ui/Heading'
@@ -58,7 +58,7 @@ function useTelemetry(controlsRef: ControlsRef, active: boolean) {
   useEffect(() => {
     if (!active) return
     const id = window.setInterval(() => {
-      setTelemetry(sample(controlsRef.current.simTime))
+      setTelemetry(sample(simNow(controlsRef.current)))
     }, 250)
     return () => window.clearInterval(id)
   }, [controlsRef, active])
@@ -85,6 +85,8 @@ export function LiveOrbit() {
   const setWarpValue = (value: number) => {
     setWarp(value)
     controls.current.warp = value
+    // Back to Live means back to the real present, not wherever the warp left the station.
+    if (value === 1) controls.current.offset = 0
   }
   const setFollowValue = (value: boolean) => {
     setFollow(value)

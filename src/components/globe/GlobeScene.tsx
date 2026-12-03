@@ -4,7 +4,7 @@ import { MathUtils, Vector3, type Group } from 'three'
 import { gmst, stationState, sunDirection } from '@/lib/orbit'
 import { Planet } from '@/components/earth/Planet'
 import { Starfield } from '@/components/earth/Starfield'
-import { MAX_PITCH, type ControlsRef } from './controls'
+import { MAX_PITCH, simNow, type ControlsRef } from './controls'
 import { OrbitTrail } from './OrbitTrail'
 import { StationMarker } from './StationMarker'
 
@@ -21,7 +21,9 @@ function Simulation({ controlsRef, spinRef }: SimulationProps) {
   useFrame(({ camera }, rawDelta) => {
     const controls = controlsRef.current
     const delta = Math.min(rawDelta, MAX_FRAME_DELTA)
-    controls.simTime += delta * 1000 * controls.warp
+    // Warp adds the extra (warp − 1)× of each frame on top of the real clock.
+    controls.offset += delta * 1000 * (controls.warp - 1)
+    controls.simTime = simNow(controls)
 
     SUN.set(...sunDirection(controls.simTime))
     if (spinRef.current) spinRef.current.rotation.y = gmst(controls.simTime)
