@@ -23,7 +23,8 @@ const manifest: Array<[launch: string, tier: TierId]> = [
 ]
 
 async function main() {
-  const { db, pool } = createDb()
+  // Seeding writes the schedule, so it runs as the database owner, not the app role.
+  const { db, pool } = createDb(process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL)
   try {
     const rows = manifest.map(([launch, tier], i) => {
       const launchAt = new Date(launch)

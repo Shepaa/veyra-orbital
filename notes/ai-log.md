@@ -179,3 +179,27 @@
   actual first impression.
 - **Claude got it wrong:** `'requestIdleCallback' in window` narrowed `window` to `never` in the fallback
   branch (TS) — the Safari < 18 fallback would never have type-checked; rewritten as a typeof check.
+
+### Step 11 — security (human asked: "SQL injections, DDoS protection — split into substeps, think of
+
+### every vulnerability we could have and protect against it")
+
+- Claude produced a threat model (15 threats) → plan 11.1–11.7 → implementation → automated attack suite.
+- 11.1 audit: every `sql` fragment interpolates only columns (Drizzle binds user input as $n params); no
+  XSS sinks; no secrets in git history or the client bundle; 0 runtime vulns.
+- **Claude got it wrong (audit):** first grep for raw SQL used `sql\`` and missed typed fragments like
+``sql<number>`…` ``; widened the pattern before concluding.
+- 11.2 API input: body cap enforced on Content-Length _and_ while streaming (old code read the whole body
+  before checking, and counted chars not bytes); `Origin` check on POST; control chars + bidi overrides
+  rejected; honeypot field.
+- 11.3 Postgres-backed fixed-window rate limiting (atomic upsert, salted IP hashes, Retry-After),
+  one reservation per email per departure (unique index), max 3 per email. Pool `max: 1` + connect timeout.
+- 11.4 Least-privilege DB role `veyra_app`; owner used only for migrations/seed. `SELECT … FOR UPDATE`
+  needs UPDATE rights on missions, so the per-mission lock became `pg_advisory_xact_lock` — same
+  serialisation, no write access to missions. 12-case permission matrix verified as the app role.
+- 11.5 CSP (strict `script-src`), HSTS, nosniff, frame-ancestors none, Referrer/Permissions/COOP.
+- 11.6 Attack suite: 20/20 locally (SQLi in every field, 1 MB + chunked bodies, mass assignment, NUL/bidi,
+  ReDoS timing, cross-site Origin, honeypot, hoarding limits, POST burst + Retry-After, 70 parallel GETs →
+  exactly 60 allowed). Proved injection strings are stored as inert text.
+- **Claude got it wrong:** `no-control-regex` lint disable landed on the wrong line after Prettier wrapped
+  the regex; moved the directive onto the wrapped line.

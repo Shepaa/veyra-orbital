@@ -18,6 +18,16 @@ export function StepDetails() {
 
   return (
     <div className="grid gap-6 sm:grid-cols-2">
+      {/*
+        Honeypot. Off-screen rather than display:none (some bots skip hidden inputs), out of the
+        tab order, and hidden from assistive tech. People never fill it; the API rejects it if set.
+      */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label>
+          Fax (leave empty)
+          <input type="text" tabIndex={-1} autoComplete="off" {...register('fax')} />
+        </label>
+      </div>
       <Field label="First name" error={errors.firstName?.message}>
         {(a11y) => <Input autoComplete="given-name" {...a11y} {...register('firstName')} />}
       </Field>

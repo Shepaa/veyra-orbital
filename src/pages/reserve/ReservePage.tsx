@@ -74,6 +74,7 @@ function recovery(code: string): { label: string; step: number } | null {
   if (code === 'not_enough_seats' || code === 'mission_departed' || code === 'mission_not_found')
     return { label: 'Choose another departure', step: 0 }
   if (code === 'cabin_unavailable') return { label: 'Choose another cabin', step: 1 }
+  if (code === 'already_reserved') return { label: 'Choose another departure', step: 0 }
   return null
 }
 
@@ -98,6 +99,7 @@ export default function ReservePage() {
       country: '',
       dateOfBirth: '',
       notes: '',
+      fax: '',
     },
   })
 
@@ -205,7 +207,8 @@ export default function ReservePage() {
                         {fix.label}
                       </Button>
                     ) : (
-                      !failure.fields && (
+                      // Retrying only helps with transient failures, not with business-rule 409s.
+                      (failure.status === 0 || failure.status === 429 || failure.status >= 500) && (
                         <Button variant="ghost" type="submit">
                           Try again
                         </Button>

@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto'
-import { and, eq, sql } from 'drizzle-orm'
+import { and, count, eq, sql } from 'drizzle-orm'
 import { CABINS } from '../shared/catalog.js'
 import type { Reservation, ReservationCreated } from '../shared/reservation.js'
 import type { Db } from '../db/client.js'
@@ -16,6 +16,9 @@ function generateReference() {
 }
 
 const UNIQUE_VIOLATION = '23505'
+
+/** Anti-hoarding: one person can't hold seats on more than this many departures. */
+const MAX_RESERVATIONS_PER_EMAIL = 3
 
 function uniqueViolationOn(error: unknown, constraint: string) {
   const cause = (error as { cause?: { code?: string; constraint?: string } }).cause ?? error
@@ -39,9 +42,11 @@ async function findByIdempotencyKey(db: Db, key: string): Promise<ReservationCre
 /**
  * Books a cabin on a mission.
  *
- * Seat and cabin limits are checked inside a transaction that first locks the mission row
- * (`SELECT … FOR UPDATE`), so two guests racing for the last seat are serialised: the second
- * one sees the first booking and gets a 409 instead of overselling the flight.
+ * Seat and cabin limits are checked inside a transaction that first takes a per-mission
+ * advisory lock, so two guests racing for the last seat are serialised: the second one sees the
+ * first booking and gets a 409 instead of overselling the flight. (An advisory lock rather than
+ * `SELECT … FOR UPDATE`, which would require UPDATE rights on `missions` — the app's database
+ * role deliberately can't modify missions.)
  *
  * The idempotency key makes retries safe: re-sending the same request returns the original
  * booking (`created: false`) instead of creating a duplicate.
@@ -57,11 +62,10 @@ export async function createReservation(
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const reservation = await db.transaction(async (tx) => {
-        const [mission] = await tx
-          .select()
-          .from(missions)
-          .where(eq(missions.id, input.missionId))
-          .for('update')
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(hashtextextended(${input.missionId}::text, 0))`,
+        )
+        const [mission] = await tx.select().from(missions).where(eq(missions.id, input.missionId))
 
         if (!mission) {
           throw new HttpError(404, 'mission_not_found', 'That departure no longer exists.')
@@ -71,6 +75,28 @@ export async function createReservation(
             409,
             'mission_departed',
             'That departure is no longer open for booking.',
+          )
+        }
+
+        const [mine] = await tx
+          .select({
+            total: count(),
+            onThisMission: sql<number>`count(*) filter (where ${reservations.missionId} = ${mission.id})::int`,
+          })
+          .from(reservations)
+          .where(eq(reservations.email, input.email))
+        if (mine.onThisMission > 0) {
+          throw new HttpError(
+            409,
+            'already_reserved',
+            'You already hold a reservation on this departure. Your concierge can change it for you.',
+          )
+        }
+        if (mine.total >= MAX_RESERVATIONS_PER_EMAIL) {
+          throw new HttpError(
+            409,
+            'reservation_limit',
+            `Guests can hold up to ${MAX_RESERVATIONS_PER_EMAIL} reservations at a time. Your concierge can help with more.`,
           )
         }
 
@@ -135,6 +161,14 @@ export async function createReservation(
       if (uniqueViolationOn(error, 'reservations_idempotencyKey_unique')) {
         const winner = await findByIdempotencyKey(db, idempotencyKey)
         if (winner) return { reservation: winner, created: false }
+      }
+      // Same person, same departure, submitted twice at once — the unique index caught it.
+      if (uniqueViolationOn(error, 'reservations_mission_email_unique')) {
+        throw new HttpError(
+          409,
+          'already_reserved',
+          'You already hold a reservation on this departure. Your concierge can change it for you.',
+        )
       }
       // Reference collision (1 in ~887M) — try again with a new one.
       if (uniqueViolationOn(error, 'reservations_reference_unique')) continue

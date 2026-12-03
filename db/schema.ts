@@ -4,6 +4,8 @@ import {
   index,
   integer,
   pgEnum,
+  primaryKey,
+  uniqueIndex,
   pgTable,
   text,
   timestamp,
@@ -57,5 +59,25 @@ export const reservations = pgTable(
   (t) => [
     check('reservations_guests_range', sql`${t.guests} between 1 and 2`),
     index('reservations_mission_id_idx').on(t.missionId),
+    // One reservation per person per departure (emails are lower-cased by the schema).
+    uniqueIndex('reservations_mission_email_unique').on(t.missionId, t.email),
+    index('reservations_email_idx').on(t.email),
+  ],
+)
+
+/**
+ * Fixed-window request counters for rate limiting. `key` is "<limit name>:<salted IP hash>" —
+ * raw IP addresses are never stored.
+ */
+export const rateLimits = pgTable(
+  'rate_limits',
+  {
+    key: text().notNull(),
+    windowStart: timestamp({ withTimezone: true }).notNull(),
+    count: integer().notNull().default(1),
+  },
+  (t) => [
+    primaryKey({ columns: [t.key, t.windowStart] }),
+    index('rate_limits_window_start_idx').on(t.windowStart),
   ],
 )
