@@ -148,3 +148,15 @@
   colour, keep destination alpha.
 - An import mistake during that fix threw in the scene — the error boundary caught it and the page kept
   working with the static fallback (verified, then fixed).
+
+### Mobile feedback round (human tested on a phone)
+
+- Human: "on the phone, make the launch/orbit/station/return block swipe left-to-right" and "while scrolling,
+  corners appear at the sides and flicker".
+- Diagnosis: the pinned `h-dvh` stage fights the collapsing mobile address bar (viewport height changes →
+  ScrollTrigger refresh → frame jumps), and rounded `overflow:hidden` + transformed child is a known mobile
+  compositing bug (corners drop for a frame).
+- Fix: pinned scrub only at ≥768px via `gsap.matchMedia`; phones get a native CSS scroll-snap carousel with
+  a chapter indicator (tap to jump). Cards get `isolate` + `mask-image` to force a real clipping layer.
+- Verified with CDP touch gestures: horizontal swipe advances the chapter, a vertical swipe on the carousel
+  still scrolls the page, no pin-spacer on mobile, desktop pin unchanged.
