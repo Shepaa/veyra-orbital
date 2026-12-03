@@ -1,4 +1,4 @@
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Suspense, useEffect } from 'react'
 import { MathUtils } from 'three'
 import { Earth } from './Earth'
@@ -14,6 +14,11 @@ function PointerParallax() {
     camera.lookAt(...LOOK_AT)
   })
   return null
+}
+
+function Stars() {
+  const compact = useThree((state) => state.size.width < 768)
+  return <Starfield count={compact ? 1200 : 2400} />
 }
 
 function Ready({ onReady }: { onReady: () => void }) {
@@ -39,7 +44,7 @@ export default function EarthScene({ animate, active, onReady }: EarthSceneProps
     >
       <Suspense fallback={null}>
         <Earth animate={animate} />
-        <Starfield />
+        <Stars />
         <Ready onReady={onReady} />
       </Suspense>
       {animate && <PointerParallax />}

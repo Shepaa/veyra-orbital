@@ -14,8 +14,14 @@ export default function Landing() {
     <>
       <SmoothScroll />
       <ScrollReveal />
+      <a
+        href="#content"
+        className="sr-only z-50 rounded-full bg-ink px-5 py-3 text-sm text-void focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+      >
+        Skip to content
+      </a>
       <SiteHeader />
-      <main>
+      <main id="content">
         <Hero />
         <Journey />
         <Station />

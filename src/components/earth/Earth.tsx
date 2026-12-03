@@ -27,6 +27,8 @@ function useFraming() {
 /** The hero planet: framed as a horizon, slowly turning, rising into frame once. */
 export function Earth({ animate }: { animate: boolean }) {
   const framing = useFraming()
+  // Phones: a 64-segment sphere is indistinguishable at that size and cheaper to set up.
+  const compact = useThree((state) => state.size.width < 768)
   const group = useRef<Group>(null)
   const spin = useRef<Group>(null)
 
@@ -49,6 +51,7 @@ export function Earth({ animate }: { animate: boolean }) {
         tilt={[-1.05, 0, -AXIAL_TILT]}
         spinRef={spin}
         initialSpin={-1.9}
+        segments={compact ? 64 : 128}
       />
     </group>
   )

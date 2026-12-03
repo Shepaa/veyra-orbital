@@ -160,3 +160,22 @@
   a chapter indicator (tap to jump). Cards get `isolate` + `mask-image` to force a real clipping layer.
 - Verified with CDP touch gestures: horizontal swipe advances the chapter, a vertical swipe on the carousel
   still scrolls the page, no pin-spacer on mobile, desktop pin unchanged.
+
+### Step 10 — responsive, performance, accessibility (measured, not eyeballed)
+
+- Tools: Lighthouse 12 (prod, mobile + desktop), axe-core injected via puppeteer (landing + /reserve,
+  after scrolling so lazy sections mount), an overflow scan at 375/414/768/1024/1440/1920, a Tab-order walk.
+- Baseline: mobile perf 78 / a11y 95 / SEO 92; desktop 100 / 95 / 92. No horizontal overflow anywhere.
+- Fixes: `ink-faint` 0.40→0.56 alpha (axe: 3.3:1 on small mono labels); reveal via opacity instead of
+  `visibility` (hidden-until-scrolled headings were invisible to auditors → "heading-order"); logo
+  `aria-label` didn't match its visible text; SPA rewrite served HTML as robots.txt; hero three.js chunk
+  deferred to `requestIdleCallback` after load; faster headline reveal (it is the LCP element); 64-segment
+  sphere and fewer stars on phones; skip link.
+- After: mobile perf 84–92 (TBT varies 270–500 ms run to run) / a11y 100 / BP 100 / SEO 100;
+  desktop 100 across the board. LCP 3.4 s → 2.3 s on mobile.
+- Decision (human + Claude): NOT gating the 3D hero behind first interaction just to push the mobile score
+  into the 90s — the remaining long task is WebGL shader/texture setup (~370 ms at Lighthouse's 4× CPU
+  throttle, ~90 ms on a real phone), and hiding the planet would be gaming the metric at the cost of the
+  actual first impression.
+- **Claude got it wrong:** `'requestIdleCallback' in window` narrowed `window` to `never` in the fallback
+  branch (TS) — the Safari < 18 fallback would never have type-checked; rewritten as a typeof check.
