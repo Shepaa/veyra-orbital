@@ -212,3 +212,21 @@
   `query_start` showed it hadn't run anything since; (2) the GET-flood assertion assumed the earlier GET
   shared the flood's fixed window, but they straddled a minute boundary (`rate_limits` rows: 1 + 75).
   Checked the evidence before calling either a vulnerability.
+
+### Step 12 — polish (favicon, OG card, 404, detail pass)
+
+- Favicon: the repo still shipped Vite's default logo. Claude drew a 64×64 SVG mark (night-side Earth
+  with a sunlit crescent, orbit passing in front, station in sun gold), rendered PNG touch icons from
+  it with headless Chrome and checked legibility at 16 px. First draft read as "Saturn" (ring fully in
+  front, flat blue planet) — redone with the back half of the orbit hidden behind the planet.
+- OG card 1200×630 composed in HTML from the station shot + real brand fonts, screenshotted to JPEG.
+- **Claude got it wrong:** named the `@font-face` family `Serif` — a generic CSS family keyword — so
+  Chrome silently rendered Times. Caught it by asking DevTools (`CSS.getPlatformFontsForNode`) which
+  font was actually used instead of trusting the screenshot; renamed the family.
+- 404: the SPA rewrite sent every unknown URL a 200 + landing page (soft 404). Now Vercel rewrites only
+  `/reserve`; anything else gets `404.html` (second Vite entry of the same app) with a real 404 status.
+  Phone layout iterated twice from screenshots (capsule overlapping the copy → photo confined to the
+  top 60% with a mask).
+- Detail pass found that Tailwind v4 resets `<button>` to `cursor: default` — every button on the site
+  showed an arrow. Restored the pointer for enabled buttons; plus `text-wrap: pretty`, tabular figures
+  in the price summary, dark scrollbar, `<noscript>`, per-page tab titles, shared `<Wordmark>`.
