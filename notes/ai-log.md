@@ -13,3 +13,15 @@
 ### Step 1 — scaffold
 
 - Claude scaffolded Vite react-ts, Tailwind v4, Prettier, path aliases, CLAUDE.md.
+
+### Step 2 — design system
+
+- Concept: deep-space dark palette + one warm "sunlight on the hull" accent; Instrument Serif (display),
+  Geist (body), Geist Mono (technical labels: altitude, inclination, T+ timers). Tokens in `@theme`.
+- **Claude got it wrong:** defined a `--duration-calm` token and used `duration-calm` — Tailwind v4 has no
+  `--duration-*` theme namespace, so the class silently generated nothing. Caught by grepping the built CSS
+  for every custom utility; replaced with `duration-700`.
+- **Claude got it wrong:** prettier-plugin-tailwindcss sorted custom classes (`max-w-page`, `py-section`)
+  as unknown → wrong order. Fix: `tailwindStylesheet: ./src/index.css` in `.prettierrc.json`.
+- Verification: headless Chrome screenshots at 1440px and 375px. The first 375px shot looked broken —
+  headless Chrome has a ~500px minimum window width; re-shot inside a 375px iframe → layout was correct.
