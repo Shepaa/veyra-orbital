@@ -99,3 +99,23 @@ export const CABINS: Record<CabinId, Cabin> = {
     perMission: 1,
   },
 }
+
+export type Quote = {
+  perGuestUsd: number
+  guests: number
+  cabinSupplementUsd: number
+  totalUsd: number
+}
+
+/** Price of a booking: tier price per guest plus a per-cabin supplement (Apogee includes the Observatory). */
+export function quote(tierId: TierId, cabinId: CabinId, guests: number): Quote {
+  const perGuestUsd = TIERS[tierId].priceUsd
+  const cabinSupplementUsd =
+    tierId === 'apogee' && cabinId === 'observatory' ? 0 : CABINS[cabinId].supplementUsd
+  return {
+    perGuestUsd,
+    guests,
+    cabinSupplementUsd,
+    totalUsd: perGuestUsd * guests + cabinSupplementUsd,
+  }
+}

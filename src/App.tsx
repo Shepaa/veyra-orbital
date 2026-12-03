@@ -1,27 +1,24 @@
-import { ScrollReveal } from '@/components/ScrollReveal'
-import { SiteFooter } from '@/components/SiteFooter'
-import { SiteHeader } from '@/components/SiteHeader'
-import { SmoothScroll } from '@/components/SmoothScroll'
-import { Faq } from '@/sections/Faq'
-import { Hero } from '@/sections/Hero'
-import { Journey } from '@/sections/Journey'
-import { Missions } from '@/sections/Missions'
-import { Station } from '@/sections/Station'
+import { lazy, Suspense, useEffect } from 'react'
+import Landing from '@/pages/Landing'
+import { interceptLinks, usePathname } from '@/lib/router'
+
+// The reserve flow (forms, validation, motion) is only downloaded when someone starts booking.
+const ReservePage = lazy(() => import('@/pages/reserve/ReservePage'))
 
 export default function App() {
-  return (
-    <>
-      <SmoothScroll />
-      <ScrollReveal />
-      <SiteHeader />
-      <main>
-        <Hero />
-        <Journey />
-        <Station />
-        <Missions />
-        <Faq />
-      </main>
-      <SiteFooter />
-    </>
-  )
+  const pathname = usePathname()
+
+  useEffect(() => {
+    document.addEventListener('click', interceptLinks)
+    return () => document.removeEventListener('click', interceptLinks)
+  }, [])
+
+  if (pathname.startsWith('/reserve')) {
+    return (
+      <Suspense fallback={<div className="min-h-dvh bg-void" />}>
+        <ReservePage />
+      </Suspense>
+    )
+  }
+  return <Landing />
 }

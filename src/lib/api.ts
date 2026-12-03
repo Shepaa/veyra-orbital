@@ -44,7 +44,7 @@ export function useMissions() {
 
   useEffect(() => {
     let cancelled = false
-    request<{ missions: Mission[] }>('/api/missions')
+    request<{ missions: Mission[] }>('/api/missions', { cache: 'no-store' })
       .then(({ missions }) => !cancelled && setState({ status: 'success', missions }))
       .catch((error: ApiRequestError) => !cancelled && setState({ status: 'error', error }))
     return () => {

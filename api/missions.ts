@@ -22,10 +22,9 @@ export const GET = handle(async (request) => {
   const { db, pool } = createDb()
   try {
     const missions = await listMissions(db, query.data.tier)
-    // Availability changes with every booking, so only a short shared cache.
-    return json({ missions }, 200, {
-      'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30',
-    })
+    // Availability must be live: a cached response would offer seats that were just sold.
+    // json() already sends Cache-Control: no-store.
+    return json({ missions })
   } finally {
     await pool.end()
   }

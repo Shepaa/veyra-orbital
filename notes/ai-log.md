@@ -108,3 +108,20 @@
 - Phones: tall cover-fit frames upscale 16:9 photos; `sizes` told the browser 100vw, so it picked the 800px
   variant → blurry. Added an `(orientation: portrait) 180vh` hint. Film-grain overlay masks the 1376px source.
 - Lenis smooth scroll on GSAP's ticker; `[data-reveal]` batch fade-ups. Both off under reduced motion.
+
+### Step 7 — reserve flow
+
+- `/reserve` as a lazy-loaded page behind a ~40-line router (History API + View Transitions + link
+  interception) instead of adding React Router for a single extra route.
+- React Hook Form + `zodResolver(reservationSchema)` — the exact schema the API validates with; each step
+  calls `trigger(step.fields)`. Native radios (sr-only) inside card labels → arrow keys / screen readers work.
+- Server errors mapped back into the form: 422 field errors → `setError` + jump to the owning step; 409
+  (seats/cabin gone) → banner with a recovery action + availability reload; network/500 → retry with the
+  SAME Idempotency-Key (key rotates only after success). Shared `quote()` for pricing (Apogee includes the
+  Observatory). Focus moves to each step heading; success screen offers an .ics for the launch.
+- **Claude got it wrong:** `/api/missions` had `Cache-Control: public, s-maxage=10`. E2E conflict test
+  (competitor books the Observatory mid-flow) showed the post-409 reload came back `fromCache=true`, so the
+  taken cabin still looked available. Availability is now `no-store` end to end.
+- Verified with puppeteer E2E (desktop + 375px): empty-step errors, pod disables 2 guests, live total,
+  invalid email + under-18 errors, focus management, submit loading state, success reference; and the
+  409 conflict path. Test bookings (`@example.test`) deleted after each run.
