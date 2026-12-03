@@ -69,9 +69,9 @@ function useTelemetry(controlsRef: ControlsRef, active: boolean) {
 export function LiveOrbit() {
   const section = useRef<HTMLElement>(null)
   const inView = useInView(section)
-  // Start fetching the scene and its textures well before it scrolls in, so it's ready on arrival.
+  // Start fetching the scene and its textures (~200 kB) three screens before it scrolls in, so it's ready on arrival.
   // Rendering still only runs while it's actually in view.
-  const near = useInView(section, '150% 0px')
+  const near = useInView(section, '300% 0px')
   const reducedMotion = useReducedMotion()
   const controls = useRef(createControls())
   const [warp, setWarp] = useState(1)
