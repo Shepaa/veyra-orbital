@@ -6,7 +6,11 @@ import { Planet } from './Planet'
 /** Sun sits up-right and slightly behind the planet, so the limb catches a sunrise. */
 const SUN_DIR = new Vector3(1, 0.42, -0.55).normalize()
 const AXIAL_TILT = 0.41 // 23.4°
-const SPIN_SPEED = 0.012 // rad/s — calm, barely perceptible
+const INITIAL_SPIN = -1.9
+// The sun is fixed for the composition, so a continuous spin would carry the sunrise out of frame
+// within a couple of minutes (night side + red terminator rim). Sway gently around it instead.
+const SWAY = 0.09 // rad
+const SWAY_PERIOD = 140 // s
 const INTRO_SECONDS = 3.2
 
 function easeOutCubic(t: number) {
@@ -32,9 +36,10 @@ export function Earth({ animate }: { animate: boolean }) {
   const group = useRef<Group>(null)
   const spin = useRef<Group>(null)
 
-  useFrame(({ clock }, delta) => {
+  useFrame(({ clock }) => {
     if (!animate || !spin.current || !group.current) return
-    spin.current.rotation.y += SPIN_SPEED * delta
+    spin.current.rotation.y =
+      INITIAL_SPIN + SWAY * Math.sin((clock.elapsedTime / SWAY_PERIOD) * Math.PI * 2)
     const t = Math.min(clock.elapsedTime / INTRO_SECONDS, 1)
     group.current.position.y = framing.position[1] - (1 - easeOutCubic(t)) * 0.5
   })
@@ -50,7 +55,7 @@ export function Earth({ animate }: { animate: boolean }) {
         animate={animate}
         tilt={[-1.05, 0, -AXIAL_TILT]}
         spinRef={spin}
-        initialSpin={-1.9}
+        initialSpin={INITIAL_SPIN}
         segments={compact ? 64 : 128}
       />
     </group>

@@ -10,7 +10,11 @@ import { StationMarker } from './StationMarker'
 
 const CAMERA_DISTANCE = 4.7
 // Follow from slightly behind and above, so the orbit reads as an arc rather than edge-on.
-const FOLLOW_OFFSET = { yaw: 0.6, pitch: 0.32 }
+const FOLLOW_OFFSET = { yaw: 0.35, pitch: 0.25 }
+// Follow looks between the station and the sun, not straight at the station: when the station is
+// in Earth's shadow the view would otherwise be a dark disc. Now it sits near the terminator with
+// the day side beside it.
+const SUN_BIAS = 0.55
 const MAX_FRAME_DELTA = 0.1 // s — don't jump the simulation after a hidden tab
 
 // One scene per page: the sun vector is owned here and updated in place every frame.
@@ -29,8 +33,12 @@ function Simulation({ controlsRef, spinRef }: SimulationProps) {
     if (spinRef.current) spinRef.current.rotation.y = gmst(controls.simTime)
 
     if (controls.follow && !controls.dragging) {
-      // Ease the view round to look down on the station.
-      const [x, y, z] = stationState(controls.simTime).position
+      // Ease the view round to the station, leaning toward the sunlit side.
+      const [sx, sy, sz] = stationState(controls.simTime).position
+      const r = Math.hypot(sx, sy, sz)
+      const x = sx / r + SUN.x * SUN_BIAS
+      const y = sy / r + SUN.y * SUN_BIAS
+      const z = sz / r + SUN.z * SUN_BIAS
       const targetYaw = Math.atan2(x, z) + FOLLOW_OFFSET.yaw
       const targetPitch = MathUtils.clamp(
         Math.asin(y / Math.hypot(x, y, z)) + FOLLOW_OFFSET.pitch,
