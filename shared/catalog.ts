@@ -54,7 +54,7 @@ export const TIERS: Record<TierId, Tier> = {
     seats: 4,
     highlights: [
       'Everything in Zenith',
-      'Private charter — four guests per departure',
+      'Private charter — the station for up to four guests',
       'Observatory Suite included',
       'Dedicated mission crew and concierge',
     ],

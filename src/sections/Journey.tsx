@@ -62,7 +62,9 @@ export function Journey() {
         const texts = gsap.utils.toArray<HTMLElement>('[data-chapter-text]')
         const bars = gsap.utils.toArray<HTMLElement>('[data-chapter-bar]')
 
-        gsap.set(articles.slice(1), { autoAlpha: 0 })
+        // Opacity, not opacity: visibility:hidden would drop the later chapters from screen readers
+        // and find-in-page until scrolled to.
+        gsap.set(articles.slice(1), { opacity: 0 })
         gsap.set(bars, { scaleX: 0, transformOrigin: 'left center' })
 
         const timeline = gsap.timeline({
@@ -91,12 +93,12 @@ export function Journey() {
           timeline.to(bars[i], { scaleX: 1, duration: 1 }, i)
           if (i === 0) return
           timeline
-            .to(texts[i - 1], { autoAlpha: 0, y: -40, duration: 0.3, ease: 'power2.in' }, i - 0.3)
-            .to(articles[i], { autoAlpha: 1, duration: 0.35, ease: 'power1.inOut' }, i - 0.15)
+            .to(texts[i - 1], { opacity: 0, y: -40, duration: 0.3, ease: 'power2.in' }, i - 0.3)
+            .to(articles[i], { opacity: 1, duration: 0.35, ease: 'power1.inOut' }, i - 0.15)
             .fromTo(
               texts[i],
-              { autoAlpha: 0, y: 40 },
-              { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power2.out' },
+              { opacity: 0, y: 40 },
+              { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' },
               i,
             )
             .addLabel(`chapter-${i}`, i + 0.2)

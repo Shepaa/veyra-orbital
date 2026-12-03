@@ -22,7 +22,7 @@ const faqs = [
   },
   {
     q: 'Can I travel with someone?',
-    a: 'Yes. The Cupola and Observatory Suites are built for two, and each guest receives their own preparation programme. Apogee charters can be booked by a single party.',
+    a: 'Yes. The Cupola and Observatory Suites are built for two, and each guest receives their own preparation programme. For an Apogee charter, the lead guest reserves online and your concierge adds the rest of your party.',
   },
   {
     q: 'What does reserving a seat commit me to?',

@@ -64,7 +64,8 @@ const launchDate = new Intl.DateTimeFormat('en-GB', {
 }).format(new Date(FIRST_LAUNCH_AT))
 
 function Countdown() {
-  const { days, hours, minutes } = useCountdown(FIRST_LAUNCH_AT)
+  const { days, hours, minutes, done } = useCountdown(FIRST_LAUNCH_AT)
+  if (done) return <span>Lifted off</span>
   return (
     <span className="tabular-nums">
       T–{days}d {String(hours).padStart(2, '0')}h {String(minutes).padStart(2, '0')}m

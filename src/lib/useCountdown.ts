@@ -13,12 +13,18 @@ function split(ms: number) {
   }
 }
 
-/** Time left until `target`, ticking once a minute (aligned to the minute boundary). */
+/**
+ * Time left until `target`, ticking once a minute (aligned to the minute boundary).
+ * Stops ticking once the target has passed and reports `done`.
+ */
 export function useCountdown(target: string) {
   const targetMs = new Date(target).getTime()
   const [now, setNow] = useState(() => Date.now())
 
+  const done = now >= targetMs
+
   useEffect(() => {
+    if (done) return
     let interval: number | undefined
     const timeout = window.setTimeout(
       () => {
@@ -31,7 +37,7 @@ export function useCountdown(target: string) {
       window.clearTimeout(timeout)
       window.clearInterval(interval)
     }
-  }, [])
+  }, [done])
 
-  return split(targetMs - now)
+  return { ...split(targetMs - now), done }
 }
