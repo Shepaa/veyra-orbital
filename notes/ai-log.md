@@ -271,3 +271,12 @@
   then the camera eased in from the night side, and the dusk tint read as a red rim. Fixed with an
   earlier mount (prefetch 1.5 viewports ahead), a snapped first frame, and a softer tint; verified
   by scrolling like a reader — textures now finish ~300 ms before the globe enters the screen.
+- Human: "the review step (with Edit buttons) appears and then disappears by itself — it shouldn't
+  move on on its own".
+- **Claude got it wrong (step 7), and its tests hid it:** one click on Continue on the details step
+  showed the review _and submitted the booking_. Continue (`type="button"`) and Confirm
+  (`type="submit"`) were rendered in the same slot, React reused the element and changed its type
+  during the click, and the browser finished the click as a submission. Every earlier E2E test
+  clicked via `element.click()` inside `page.evaluate`, which didn't reproduce it; a real mouse click
+  (Puppeteer `ElementHandle.click`) with the API mocked showed a POST 100 ms after Continue. Fixed
+  by making both buttons submit buttons with distinct keys and letting the form route by step.
