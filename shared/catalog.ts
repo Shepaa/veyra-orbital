@@ -68,6 +68,8 @@ export type Cabin = {
   maxGuests: number
   /** Added to the tier price, per cabin. */
   supplementUsd: number
+  /** How many of this cabin exist on the station; unlimited when omitted. */
+  perMission?: number
 }
 
 export const CABINS: Record<CabinId, Cabin> = {
@@ -91,5 +93,6 @@ export const CABINS: Record<CabinId, Cabin> = {
     description: 'Floor-to-ceiling glass on the Earth-facing side. One per station.',
     maxGuests: 2,
     supplementUsd: 1_200_000,
+    perMission: 1,
   },
 }

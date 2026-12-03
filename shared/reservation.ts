@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { CABIN_IDS, CABINS, TIER_IDS } from './catalog.js'
+import { CABIN_IDS, CABINS, TIER_IDS, type CabinId } from './catalog.js'
 
 /**
  * Validation for the reserve flow. The same schemas run in the browser (per step)
@@ -63,6 +63,8 @@ export type Mission = {
   returnAt: string
   seatsTotal: number
   seatsLeft: number
+  /** Cabins with a per-mission limit that are already taken. */
+  soldOutCabins: CabinId[]
 }
 
 export type ReservationCreated = {

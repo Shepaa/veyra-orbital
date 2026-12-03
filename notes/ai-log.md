@@ -42,3 +42,19 @@
   off by one day in western timezones. Switched to UTC getters.
 - Verified: migration applied, seed idempotent (ran twice → still 10 missions), constraint tests (bad guests,
   unknown cabin, return<launch, orphan FK) all rejected by Postgres; Zod schema tests pass.
+
+### Step 4 — API
+
+- Vercel Functions with web-standard handlers (`export const GET/POST = handle(...)`), thin files in `api/`,
+  logic in `server/`. Custom Vite plugin (`server/dev-api-plugin.ts`) serves `api/*.ts` in `npm run dev`,
+  so the full stack runs locally without the Vercel CLI.
+- `GET /api/missions?tier=` — live seats left + sold-out limited cabins. `POST /api/reservations` — Zod
+  validation (422 with per-field errors), required `Idempotency-Key`, transaction with `SELECT … FOR UPDATE`.
+- **Claude got it wrong:** first draft of the missions query had a leftover `jsonb_object_agg` column
+  (unused, and would error on duplicate keys) — removed in review before running. `HttpError` used TS
+  parameter properties, rejected by `erasableSyntaxOnly`; rewritten as explicit fields.
+- **Claude got it wrong (test harness):** zsh doesn't word-split `${2:+-H "..."}`, so the first smoke test
+  sent a mangled header and every POST returned an empty 400. Rewrote the smoke test in bash with an args array.
+- Verified locally: 422/404/400/405 paths, 201 create, 200 idempotent replay, observatory limit 409,
+  race of 3 parallel bookings for 4 seats → exactly two 201 + one 409, 3 parallel same-key submits →
+  one booking. Test rows (`@example.test`) deleted afterwards.

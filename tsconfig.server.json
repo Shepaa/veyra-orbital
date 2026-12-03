@@ -16,5 +16,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["api", "db", "shared", "drizzle.config.ts", "neon.ts"]
+  "include": ["api", "db", "server", "shared", "drizzle.config.ts", "neon.ts"]
 }
