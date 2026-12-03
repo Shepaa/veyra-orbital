@@ -180,9 +180,7 @@
 - **Claude got it wrong:** `'requestIdleCallback' in window` narrowed `window` to `never` in the fallback
   branch (TS) — the Safari < 18 fallback would never have type-checked; rewritten as a typeof check.
 
-### Step 11 — security (human asked: "SQL injections, DDoS protection — split into substeps, think of
-
-### every vulnerability we could have and protect against it")
+### Step 11 — security (human asked: "SQL injections, DDoS protection — split into substeps, think of every vulnerability we could have and protect against it")
 
 - Claude produced a threat model (15 threats) → plan 11.1–11.7 → implementation → automated attack suite.
 - 11.1 audit: every `sql` fragment interpolates only columns (Drizzle binds user input as $n params); no
@@ -203,3 +201,14 @@
   exactly 60 allowed). Proved injection strings are stored as inert text.
 - **Claude got it wrong:** `no-control-regex` lint disable landed on the wrong line after Prettier wrapped
   the regex; moved the directive onto the wrapped line.
+- 11.7 Production (after the human switched Vercel's `DATABASE_URL` to `veyra_app` + added
+  `RATE_LIMIT_SALT`): 14 checks against the live URL — cross-site Origin 403, bad Idempotency-Key 400,
+  honeypot 422 with no field hints, SQLi payloads stored verbatim (201, table intact), 1 MB body 413,
+  bidi + privileged fields 422, idempotent replay 200, burst 429 + `Retry-After`, **spoofed `x-real-ip` /
+  `X-Forwarded-For` still 429** (Vercel overwrites them), 70 parallel GETs → exactly 60 in a window, all
+  prod DB sessions run as `veyra_app`. Test rows removed with the owner role.
+- **Claude got it wrong (test, not prod):** two checks first "failed": (1) the role watcher listed every
+  session in `pg_stat_activity`, so an idle pooled owner connection from before the redeploy counted —
+  `query_start` showed it hadn't run anything since; (2) the GET-flood assertion assumed the earlier GET
+  shared the flood's fixed window, but they straddled a minute boundary (`rate_limits` rows: 1 + 75).
+  Checked the evidence before calling either a vulnerability.
