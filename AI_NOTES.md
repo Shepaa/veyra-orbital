@@ -142,10 +142,24 @@ Because the schema is shared, the API enforces the same rules. At the same time,
 
 ## Where Claude got it wrong, and how it was fixed
 
-The full list (about 30 items) is in the log. These are the ones that mattered most.
+The full list (about 35 items) is in the log. These are the ones that mattered most.
 
 ### Bugs that would have shipped
 
+- **Booking without confirmation (the worst one).** One click on Continue on the guest-details step
+  showed the review _and sent the reservation_. To me it looked like "the review appears and vanishes
+  by itself". Continue (`type="button"`) and Confirm (`type="submit"`) were rendered in the same slot.
+  React reused the element and switched its type while the click was still being handled, so the
+  browser completed the click as a form submission. Now both are submit buttons with separate keys,
+  and the form routes by step: only the last step books, and Enter in a field works as Continue.
+- **A planet that drifted into night.** The hero planet spun under a fixed sun, about 80° in two
+  minutes. The composed sunrise rotated out of frame, leaving the night side with a red rim. The live
+  globe's follow camera aimed straight at the station, which is in Earth's shadow a third of the
+  time, so the first view was often a dark disc. On Retina screens the globe also downloaded its own
+  textures only when it scrolled into view. Fixes:
+  - the hero now sways ±5° around the sunrise;
+  - the follow camera aims between the station and the sun;
+  - the globe prefetches its textures before it scrolls into view.
 - **Permissive validation.** The first version of the guest schema checked formats loosely and was
   never tested with hostile input. A phone regex that counted characters rather than digits let
   `-------` through, and names took any characters at all. I found it by trying the live form. The
@@ -161,7 +175,6 @@ The full list (about 30 items) is in the log. These are the ones that mattered m
   nothing and the user was stuck. Now that departure is deselected and the step explains what
   happened. This was tested by mocking the API in Puppeteer, so nothing was written to the
   database.
-
 - **Cached availability.** `/api/missions` was sent with `s-maxage=10`. The end-to-end conflict test
   (a competitor books the last Observatory mid-flow) showed that the reload after a 409 came from the
   CDN cache. So the taken cabin still looked free. Availability is now `no-store` end to end.
@@ -200,6 +213,13 @@ The full list (about 30 items) is in the log. These are the ones that mattered m
   ticking `requestAnimationFrame`. "Broken mobile layout" turned out to be Chrome's minimum window
   width. Claude switched to real Chrome with the GPU, rendered phones inside a 375 px iframe, and
   only then judged the UI.
+- **Tests that clicked the "wrong" way.** Every end-to-end test clicked buttons with
+  `element.click()` inside the page, which never reproduced the auto-booking bug above. Only a real
+  mouse click (Puppeteer's `ElementHandle.click`), with the API mocked, showed a POST 100 ms after
+  Continue. The reserve-flow tests now use real clicks.
+- **Screenshots taken too early.** Every 3D check was a screenshot a few seconds after load, so a
+  planet that drifts into night after two minutes couldn't show up. Re-tested at 6 s versus 96 s, and
+  across the orbit with time warp.
 - **A test that blamed the app.** The first edge-case run "failed" because the test compared a tier
   name case-sensitively against an uppercase label. The app was right; the test was fixed.
 - **The zsh shell.** zsh doesn't word-split `${2:+-H "..."}` and its arrays are 1-based. One smoke
@@ -230,7 +250,9 @@ The full list (about 30 items) is in the log. These are the ones that mattered m
   dining scene regenerated.
 - **Real-device testing.** I tested on my own phone. That is where the Journey swipe request and the
   flickering-corners bug came from; emulators did not show them. I also found the phone-field bug by
-  using the live form, and that started the final bug hunt.
+  using the live form, and that started the final bug hunt. While rehearsing the video walkthrough I found
+  three more: the hero drifting into night, the globe opening dark, and the review step booking by
+  itself. Each one was reproduced on production before it was fixed.
 - **Scope call in the bug hunt.** The Apogee tier promised a booking for four guests that the form
   can't make. It was fixed in the copy (the lead guest reserves; the concierge adds the party) rather
   than by rebuilding the cabin model before the deadline.
