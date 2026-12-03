@@ -255,3 +255,13 @@
   the API in Puppeteer, so nothing was written to the database.
 - **Claude got it wrong (test):** first edge-case run "failed" because the test compared a tier
   name case-sensitively against an uppercase label — the app was right, the test wasn't.
+- Human (real visit): "the globe first appears dark and only looks normal after I hover it; same with
+  the big hero planet — and now there's a red outline, looks bad".
+- **Claude got it wrong (step 5 and 9):** both were composition bugs that short screenshot runs could
+  never catch. The hero planet spun 0.012 rad/s under a fixed sun — ~80° in two minutes, so the
+  sunrise rotated away and the night side with its red terminator rim filled the frame; every test
+  screenshot was taken within seconds of load. The globe's follow camera aimed straight at the
+  station, which is in Earth's shadow a third of the time (and was, in real time, during the
+  visit) — dragging turned follow off, which is why "hovering" seemed to fix it. Reproduced both on
+  production (hero at 6 s vs 96 s; globe across 600× warp) before changing anything. Fix: the hero
+  sways ±5° around the composed sunrise; follow aims between the station and the sun.
