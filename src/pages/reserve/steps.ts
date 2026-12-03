@@ -8,7 +8,7 @@ export const STEPS: Array<{ id: StepId; title: string; fields: Array<keyof Reser
   {
     id: 'details',
     title: 'Your details',
-    fields: ['firstName', 'lastName', 'email', 'phone', 'country', 'dateOfBirth', 'notes'],
+    fields: ['firstName', 'lastName', 'email', 'country', 'phone', 'dateOfBirth', 'notes'],
   },
   { id: 'review', title: 'Confirm', fields: [] },
 ]

@@ -1,5 +1,6 @@
 import { useFormContext } from 'react-hook-form'
 import { CABINS, TIERS } from '@shared/catalog'
+import { countryName } from '@shared/countries'
 import type { Mission, ReservationInput } from '@shared/reservation'
 import { formatDate } from '@/lib/format'
 
@@ -74,7 +75,7 @@ export function StepReview({ mission, onEdit }: Props) {
           ['Name', `${v.firstName} ${v.lastName}`],
           ['Email', v.email],
           ['Phone', v.phone],
-          ['Country', v.country],
+          ['Country', v.country ? countryName(v.country) : undefined],
           ['Date of birth', v.dateOfBirth ? formatDate(v.dateOfBirth) : undefined],
           ['Notes', v.notes || undefined],
         ]}

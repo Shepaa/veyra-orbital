@@ -1,5 +1,7 @@
+import { isValidPhoneNumber, parsePhoneNumber } from 'libphonenumber-js'
 import { z } from 'zod'
 import { CABIN_IDS, CABINS, TIER_IDS, type CabinId } from './catalog.js'
+import { isCountryCode } from './countries.js'
 
 /**
  * Validation for the reserve flow. The same schemas run in the browser (per step)
@@ -38,27 +40,64 @@ const CONTROL_EXCEPT_NEWLINES =
 const noControl = (value: string) => !CONTROL.test(value)
 const INVALID_CHARS = 'Please remove unsupported characters'
 
-/** Single-line text: trimmed, bounded, no control characters. */
-const line = (min: number, max: number, required: string) =>
-  z.string().trim().min(min, required).max(max).refine(noControl, INVALID_CHARS)
+/** Field length caps, shared with the inputs' maxLength so typing can't overshoot them. */
+export const LIMITS = { name: 80, email: 254, phone: 24, notes: 1000 } as const
+
+// Letters from any script (with their combining marks), joined by single spaces, hyphens,
+// apostrophes or dots: "Anne-Marie", "O’Brien", "J. R.", "Nguyễn", "Шепелев", "李".
+const NAME = /^\p{L}\p{M}*(?:[\p{L}\p{M}]|[ '’.-](?=[\p{L}\p{M} ]))*\.?$/u
+
+/** A person's name: trimmed, inner whitespace collapsed, letters and name punctuation only. */
+const name = (required: string) =>
+  z
+    .string()
+    .trim()
+    .transform((value) => value.replace(/\s+/g, ' '))
+    .pipe(
+      z
+        .string()
+        .min(1, { error: required, abort: true })
+        .max(LIMITS.name)
+        .refine(noControl, { error: INVALID_CHARS, abort: true })
+        .regex(NAME, 'Use letters, spaces, hyphens and apostrophes only'),
+    )
 
 export const guestStepSchema = z.object({
-  firstName: line(1, 80, 'Enter your first name'),
-  lastName: line(1, 80, 'Enter your last name'),
-  email: z.email({ error: 'Enter a valid email address' }).trim().toLowerCase().max(254),
+  firstName: name('Enter your first name'),
+  lastName: name('Enter your last name'),
+  // Trim before checking the format: autofill and paste often bring a trailing space.
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(
+      z
+        .string()
+        .min(1, { error: 'Enter your email address', abort: true })
+        .max(LIMITS.email)
+        .pipe(z.email({ error: 'Enter a valid email address' })),
+    ),
+  // Checked against each country's numbering plan; stored in E.164 (+442079460958).
   phone: z
     .string()
     .trim()
-    .regex(/^\+?[0-9 ()-]{7,20}$/, 'Enter a phone number with country code'),
-  country: line(2, 80, 'Enter your country of residence'),
-  dateOfBirth: z.iso.date({ error: 'Enter your date of birth' }).refine((value) => {
+    .min(1, { error: 'Enter your phone number', abort: true })
+    .max(LIMITS.phone, { abort: true })
+    .refine((value) => value.startsWith('+'), {
+      error: 'Start with + and your country code',
+      abort: true,
+    })
+    .refine((value) => isValidPhoneNumber(value), 'This phone number doesn’t look right')
+    .transform((value) => parsePhoneNumber(value).number),
+  country: z.string().refine(isCountryCode, 'Choose your country of residence'),
+  dateOfBirth: z.iso.date({ error: 'Enter your date of birth', abort: true }).refine((value) => {
     const age = ageOn(new Date(), new Date(value))
     return age >= MIN_AGE && age <= MAX_AGE
   }, `Guests must be between ${MIN_AGE} and ${MAX_AGE} years old`),
   notes: z
     .string()
     .trim()
-    .max(1000)
+    .max(LIMITS.notes, `Keep it under ${LIMITS.notes} characters`)
     .refine((value) => !CONTROL_EXCEPT_NEWLINES.test(value), INVALID_CHARS)
     .optional(),
 })
