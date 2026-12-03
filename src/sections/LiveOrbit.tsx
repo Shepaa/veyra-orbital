@@ -158,7 +158,7 @@ export function LiveOrbit() {
           <div
             role="application"
             aria-roledescription="interactive globe"
-            aria-label="Globe showing Veyra Station's current orbit. Use arrow keys to rotate."
+            aria-label="Globe showing Veyra Station’s current orbit. Use arrow keys to rotate."
             tabIndex={0}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}

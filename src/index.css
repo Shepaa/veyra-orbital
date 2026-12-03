@@ -113,6 +113,7 @@
 @layer base {
   html {
     color-scheme: dark;
+    scrollbar-color: var(--color-line-strong) var(--color-void);
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
   }
@@ -120,6 +121,19 @@
   body {
     @apply bg-void font-sans text-ink antialiased;
     font-feature-settings: 'ss01', 'cv11';
+  }
+
+  /* No orphaned last words in body copy (headings already balance). */
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  /* Tailwind v4 resets buttons to the default cursor; everything clickable here should say so. */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
   }
 
   ::selection {

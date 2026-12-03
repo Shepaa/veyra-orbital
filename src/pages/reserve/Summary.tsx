@@ -32,7 +32,7 @@ export function Summary({ mission }: { mission: Mission | undefined }) {
         ))}
       </dl>
 
-      <div aria-live="polite" className="mt-6 space-y-2 text-sm">
+      <div aria-live="polite" className="mt-6 space-y-2 text-sm tabular-nums">
         {price ? (
           <>
             <p className="flex justify-between text-ink-muted">
