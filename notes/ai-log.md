@@ -58,3 +58,23 @@
 - Verified locally: 422/404/400/405 paths, 201 create, 200 idempotent replay, observatory limit 409,
   race of 3 parallel bookings for 4 seats → exactly two 201 + one 409, 3 parallel same-key submits →
   one booking. Test rows (`@example.test`) deleted afterwards.
+
+### Step 5 — hero (WebGL Earth)
+
+- Prompt: "Давай второй вариант, Земля на WebGL". Composition decided with Claude: horizon view from orbit
+  (huge planet below the fold, sunrise at the limb) instead of a small globe — reads as "you are up there".
+- Custom GLSL: day/night blend over a soft terminator, warm city lights dimmed by cloud, ocean sun glint
+  from the roughness channel, drifting clouds, fresnel atmosphere + back-face halo shell.
+- three.js lazy-loaded (separate chunk); CSS "horizon poster" paints instantly and crossfades to WebGL;
+  error boundary keeps the poster if WebGL fails; reduced motion → single still frame (`frameloop="demand"`).
+- Self-hosted + preloaded display font for LCP; countdown to VO-001 from the shared catalog.
+- **Claude got it wrong:** NASA Visible Earth URLs it knew had moved/404'd; after 3 failed hosts switched to
+  Solar System Scope textures (CC BY 4.0, credited in README).
+- **Claude got it wrong:** first headless-Chrome screenshot showed no planet — headless macOS has no display
+  link so rAF never ticked. Switched to puppeteer-core driving real Chrome with GPU; the scene was fine.
+- **Claude got it wrong (visual):** first render showed polar ice and a thick orange rim — axial tilt pointed
+  the pole at the camera, twilight band too wide. Re-oriented to show the tropics; narrowed the dusk band.
+  Mobile: CSS poster circle (sized in vmax) rose behind the header on portrait screens — fixed geometry.
+- Replaced drei (`useTexture`, `Stars`) with a cached `loadTexture()` + React 19 `use()` and a custom
+  starfield — removes React Compiler lint warnings about mutating hook values. Chunk size was dominated by
+  three.js itself (R3F registers the whole namespace), not drei.

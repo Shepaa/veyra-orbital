@@ -3,6 +3,9 @@
  * Tiers and cabins are static content; mission departures and seat availability live in the DB.
  */
 
+/** First crewed departure (mission VO-001). Drives the hero countdown and the seed manifest. */
+export const FIRST_LAUNCH_AT = '2031-03-14T06:20:00Z'
+
 export const TIER_IDS = ['meridian', 'zenith', 'apogee'] as const
 export type TierId = (typeof TIER_IDS)[number]
 

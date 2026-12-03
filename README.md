@@ -21,3 +21,8 @@ npm run dev
 | `npm run build`  | Type-check and build |
 | `npm run lint`   | Lint with oxlint     |
 | `npm run format` | Format with Prettier |
+
+## Credits
+
+Earth textures (day, night, clouds) — [Solar System Scope](https://www.solarsystemscope.com/textures/), licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), via the three.js examples. Converted to WebP.

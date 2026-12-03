@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { TIERS, type TierId } from '../shared/catalog.js'
+import { FIRST_LAUNCH_AT, TIERS, type TierId } from '../shared/catalog.js'
 import { createDb } from './client.js'
 import { missions } from './schema.js'
 
@@ -10,7 +10,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 // The 2031 manifest: first flight in March, then a departure roughly every month.
 const manifest: Array<[launch: string, tier: TierId]> = [
-  ['2031-03-14T06:20:00Z', 'meridian'],
+  [FIRST_LAUNCH_AT, 'meridian'],
   ['2031-04-11T05:45:00Z', 'zenith'],
   ['2031-05-09T07:10:00Z', 'meridian'],
   ['2031-06-20T04:55:00Z', 'apogee'],

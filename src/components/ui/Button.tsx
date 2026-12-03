@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn'
 const variants = {
   primary: 'bg-ink text-void hover:bg-sun disabled:bg-ink-faint disabled:text-void/70',
   ghost:
-    'border border-line-strong text-ink hover:border-ink hover:bg-ink/5 disabled:text-ink-faint disabled:border-line',
+    'border border-line-strong bg-void/30 text-ink backdrop-blur-md hover:border-ink hover:bg-ink/5 disabled:text-ink-faint disabled:border-line',
 } as const
 
 type Variant = keyof typeof variants
