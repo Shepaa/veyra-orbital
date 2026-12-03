@@ -53,7 +53,8 @@ function Stepper({ current, onSelect }: { current: number; onSelect: (step: numb
               </span>
               <span
                 className={cn(
-                  'hidden font-mono text-[0.625rem] tracking-[0.16em] uppercase sm:block',
+                  // Visually hidden on phones, but still the button's accessible name.
+                  'sr-only font-mono text-[0.625rem] tracking-[0.16em] uppercase sm:not-sr-only sm:block',
                   i === current ? 'text-ink' : 'text-ink-faint',
                   done && 'group-hover:text-ink',
                 )}
