@@ -110,6 +110,16 @@ export default function ReservePage() {
   const mission =
     missions.status === 'success' ? missions.missions.find((m) => m.id === missionId) : undefined
 
+  // A departure that sold out, left the manifest (after a reload) or is hidden by the tier
+  // filter can't stay selected — otherwise Continue would carry an invisible choice forward.
+  const staleMission =
+    missions.status === 'success' &&
+    missionId !== '' &&
+    (!mission || mission.seatsLeft === 0 || (tier !== 'all' && mission.tier !== tier))
+  useEffect(() => {
+    if (staleMission) form.resetField('missionId')
+  }, [staleMission, form])
+
   // A cabin that's taken on the newly chosen departure can't stay selected.
   useEffect(() => {
     const cabin = form.getValues('cabin')
@@ -136,19 +146,23 @@ export default function ReservePage() {
     if (valid) goTo(step + 1)
   }
 
-  const onSubmit = form.handleSubmit(async (values) => {
-    const result = await submit(values)
-    if (result.ok) return
-    const { error } = result
-    if (error.fields) {
-      for (const [name, messages] of Object.entries(error.fields)) {
-        form.setError(name as keyof ReservationInput, { message: messages[0] })
+  const onSubmit = form.handleSubmit(
+    async (values) => {
+      const result = await submit(values)
+      if (result.ok) return
+      const { error } = result
+      if (error.fields) {
+        for (const [name, messages] of Object.entries(error.fields)) {
+          form.setError(name as keyof ReservationInput, { message: messages[0] })
+        }
+        setStep(stepOfFields(Object.keys(error.fields)))
       }
-      setStep(stepOfFields(Object.keys(error.fields)))
-    }
-    // Availability changed under us — refresh it so the earlier steps show the truth.
-    if (recovery(error.code)) missions.reload()
-  })
+      // Availability changed under us — refresh it so the earlier steps show the truth.
+      if (recovery(error.code)) missions.reload()
+    },
+    // Safety net: an invalid field on an earlier step must never fail silently on this one.
+    (errors) => setStep(stepOfFields(Object.keys(errors))),
+  )
 
   if (submission.status === 'success') {
     return (
@@ -192,6 +206,9 @@ export default function ReservePage() {
                   >
                     {step === 0 && (
                       <StepDeparture missions={missions} tier={tier} onTierChange={setTier} />
+                    )}
+                    {(step === 1 || step === 3) && !mission && (
+                      <DepartureGone onChoose={() => goTo(0)} />
                     )}
                     {step === 1 && mission && <StepCabin mission={mission} />}
                     {step === 2 && <StepDetails />}
@@ -260,6 +277,17 @@ export default function ReservePage() {
         </FormProvider>
       </MotionConfig>
     </Shell>
+  )
+}
+
+function DepartureGone({ onChoose }: { onChoose: () => void }) {
+  return (
+    <div className="space-y-4 rounded-3xl border border-line p-6">
+      <p>That departure is no longer available — it may have just sold out.</p>
+      <Button variant="ghost" onClick={onChoose}>
+        Choose another departure
+      </Button>
+    </div>
   )
 }
 

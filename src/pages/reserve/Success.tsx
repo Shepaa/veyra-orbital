@@ -28,15 +28,19 @@ function downloadIcs(reservation: ReservationCreated) {
     `DESCRIPTION:Reservation ${reservation.reference}`,
     'END:VEVENT',
     'END:VCALENDAR',
-  ].join('\r\n')
+  ]
+    // RFC 5545: every content line ends with CRLF, including the last one.
+    .map((line) => `${line}\r\n`)
+    .join('')
 
-  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }))
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }))
   const link = Object.assign(document.createElement('a'), {
     href: url,
     download: `veyra-${reservation.missionCode}.ics`,
   })
   link.click()
-  URL.revokeObjectURL(url)
+  // Revoking synchronously can cancel the download in Safari.
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 export function Success({ reservation }: { reservation: ReservationCreated }) {
