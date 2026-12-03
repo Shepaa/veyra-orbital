@@ -261,11 +261,12 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh">
       <header>
         <Container className="flex h-20 items-center justify-between md:h-24">
-          <a href="/" className="flex items-baseline gap-2" aria-label="Veyra Orbital — home">
+          <a href="/" className="flex items-baseline gap-2">
             <span className="font-display text-2xl tracking-tight">Veyra</span>
             <span className="font-mono text-[0.625rem] tracking-[0.24em] text-ink-muted uppercase">
               Orbital
             </span>
+            <span className="sr-only">, home</span>
           </a>
           <a
             href="/#missions"

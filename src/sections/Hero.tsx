@@ -1,4 +1,13 @@
-import { Component, lazy, Suspense, useCallback, useRef, useState, type ReactNode } from 'react'
+import {
+  Component,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { FIRST_LAUNCH_AT } from '@shared/catalog'
 import { ButtonLink } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -68,6 +77,25 @@ export function Hero() {
   const section = useRef<HTMLElement>(null)
   const inView = useInView(section, '0px')
   const [sceneReady, setSceneReady] = useState(false)
+  const [loadScene, setLoadScene] = useState(false)
+
+  // Fetch three.js only once the page has settled: the headline and CSS horizon paint first,
+  // and the ~250 kB 3D chunk doesn't compete with them for the main thread.
+  useEffect(() => {
+    const start = () => setLoadScene(true)
+    // Safari < 18 has no requestIdleCallback — fall back to a short timeout.
+    const idle = (cb: () => void) =>
+      typeof window.requestIdleCallback === 'function'
+        ? window.requestIdleCallback(cb, { timeout: 2500 })
+        : setTimeout(cb, 1200)
+    if (document.readyState === 'complete') {
+      idle(start)
+      return
+    }
+    const onLoad = () => idle(start)
+    window.addEventListener('load', onLoad, { once: true })
+    return () => window.removeEventListener('load', onLoad)
+  }, [])
   const handleReady = useCallback(() => setSceneReady(true), [])
 
   return (
@@ -84,11 +112,13 @@ export function Hero() {
             sceneReady ? 'opacity-100' : 'opacity-0',
           )}
         >
-          <SceneBoundary>
-            <Suspense fallback={null}>
-              <EarthScene animate={!reducedMotion} active={inView} onReady={handleReady} />
-            </Suspense>
-          </SceneBoundary>
+          {loadScene && (
+            <SceneBoundary>
+              <Suspense fallback={null}>
+                <EarthScene animate={!reducedMotion} active={inView} onReady={handleReady} />
+              </Suspense>
+            </SceneBoundary>
+          )}
         </div>
         {/* Keeps the headline legible over the brightest part of the limb. */}
         <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_0%_0%,rgb(5_6_10/0.85),transparent_60%)]" />
@@ -97,23 +127,23 @@ export function Hero() {
       </div>
 
       <Container className="flex flex-1 flex-col justify-center pt-28 pb-40 md:pt-32 md:pb-48">
-        <p className="mb-8 animate-fade font-mono text-eyebrow text-ink-muted uppercase [animation-delay:200ms]">
+        <p className="mb-8 animate-fade font-mono text-eyebrow text-ink-muted uppercase [animation-delay:100ms]">
           <span className="text-sun">First departures</span> · {launchDate}
         </p>
 
         <h1 className="max-w-[11ch] font-display text-display-2xl [&_em]:text-sun [&_em]:italic">
-          <Line delay={300}>A week above</Line>
-          <Line delay={450}>
+          <Line delay={80}>A week above</Line>
+          <Line delay={200}>
             <em>the world.</em>
           </Line>
         </h1>
 
-        <p className="mt-8 max-w-md animate-fade text-lead text-ink-muted [animation-delay:800ms]">
+        <p className="mt-8 max-w-md animate-fade text-lead text-ink-muted [animation-delay:500ms]">
           Seven nights aboard a private station, 400 kilometres up. Sixteen sunrises a day — and
           nothing between you and the Earth but glass.
         </p>
 
-        <div className="mt-10 flex animate-fade flex-wrap gap-3 [animation-delay:1000ms]">
+        <div className="mt-10 flex animate-fade flex-wrap gap-3 [animation-delay:650ms]">
           <ButtonLink href="/reserve" arrow>
             Reserve a seat
           </ButtonLink>
@@ -123,7 +153,7 @@ export function Hero() {
         </div>
       </Container>
 
-      <Container className="absolute inset-x-0 bottom-0 animate-fade pb-8 [animation-delay:1400ms]">
+      <Container className="absolute inset-x-0 bottom-0 animate-fade pb-8 [animation-delay:900ms]">
         <dl className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 border-t border-line pt-5 font-mono text-[0.6875rem] tracking-[0.14em] text-ink-muted uppercase">
           <div className="flex gap-3">
             <dt className="text-ink-faint">Mission VO-001</dt>

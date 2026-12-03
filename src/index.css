@@ -32,7 +32,8 @@
 
   --color-ink: #eceae4;
   --color-ink-muted: rgb(236 234 228 / 0.64);
-  --color-ink-faint: rgb(236 234 228 / 0.4);
+  /* 0.56 keeps small mono labels at ≥4.5:1 on the darkest surfaces (WCAG AA). */
+  --color-ink-faint: rgb(236 234 228 / 0.56);
 
   --color-sun: #e9c79c;
   --color-sun-soft: rgb(233 199 156 / 0.14);
@@ -74,7 +75,7 @@
   --ease-orbit: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-drift: cubic-bezier(0.65, 0, 0.35, 1);
 
-  --animate-rise: rise 1.4s var(--ease-orbit) both;
+  --animate-rise: rise 1.1s var(--ease-orbit) both;
   --animate-fade: fade 1.6s var(--ease-orbit) both;
 
   @keyframes rise {

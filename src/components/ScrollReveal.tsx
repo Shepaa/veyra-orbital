@@ -12,13 +12,14 @@ export function ScrollReveal() {
     () => {
       if (reducedMotion) return
       const targets = gsap.utils.toArray<HTMLElement>('[data-reveal]')
-      gsap.set(targets, { autoAlpha: 0, y: 40 })
+      // Opacity, not visibility: hidden-until-scrolled content must stay readable by assistive tech.
+      gsap.set(targets, { opacity: 0, y: 40 })
       ScrollTrigger.batch(targets, {
         start: 'top 88%',
         once: true,
         onEnter: (batch) =>
           gsap.to(batch, {
-            autoAlpha: 1,
+            opacity: 1,
             y: 0,
             duration: 1.2,
             ease: 'expo.out',
